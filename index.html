@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adnan Hoca Skills</title>
+    <style>
+        :root {
+            --primary-color: #2b3a42;
+            --secondary-color: #3f5765;
+            --accent-color: #ff533d;
+            --correct-color: #2ecc71;
+            --wrong-color: #e74c3c;
+            --background-color: #f4f4f4;
+            --text-color: #333;
+            --card-bg: #fff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Swipable Progress Slider */
+        .slider-container {
+            width: 100%;
+            background: #ddd;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            height: 12px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin: 0;
+            height: 100%;
+            cursor: pointer;
+            position: absolute;
+            top: 0;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            margin-top: -4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            background: var(--primary-color);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 40px 20px 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+        }
+
+        .status-text {
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.1em;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 2px solid var(--primary-color);
+            font-size: 1em;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        /* View Containers */
+        #flashcardView, #quizView {
+            width: 100%;
+            display: none; /* toggled by JS */
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            width: 100%;
+            height: 350px;
+            perspective: 1200px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border-radius: 15px;
+        }
+
+        .flashcard.is-flipped { transform: rotateY(180deg); }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            box-sizing: border-box;
+            border-radius: 15px;
+            background-color: var(--card-bg);
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .flashcard-front { border-top: 10px solid var(--primary-color); }
+        .flashcard-back { transform: rotateY(180deg); border-top: 10px solid var(--accent-color); }
+
+        .primary-text { font-size: 1.8em; font-weight: bold; color: var(--primary-color); margin-bottom: 15px; }
+        .secondary-text { font-size: 1.2em; line-height: 1.5; color: var(--text-color); }
+
+        /* Quiz Styles */
+        .quiz-question-box {
+            width: 100%;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+            border-top: 8px solid var(--primary-color);
+            box-sizing: border-box;
+        }
+
+        .quiz-question {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .quiz-options {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            width: 100%;
+            padding: 15px;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .quiz-option:hover { border-color: var(--secondary-color); background: #f0f4f8; }
+        
+        .quiz-letter {
+            font-weight: bold;
+            color: white;
+            background: var(--secondary-color);
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .quiz-option.correct { border-color: var(--correct-color); background: #e8f8f5; }
+        .quiz-option.correct .quiz-letter { background: var(--correct-color); }
+        
+        .quiz-option.wrong { border-color: var(--wrong-color); background: #fdedec; }
+        .quiz-option.wrong .quiz-letter { background: var(--wrong-color); }
+        
+        .quiz-option:disabled { cursor: not-allowed; opacity: 0.8; }
+
+        /* Navigation Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            font-size: 1.05em;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: white;
+            transition: background-color 0.3s;
+            font-weight: bold;
+            flex: 1;
+            min-width: 100px;
+            max-width: 200px;
+        }
+
+        .nav-btn:hover { background-color: var(--primary-color); }
+    </style>
+</head>
+<body>
+
+    <div class="slider-container">
+        <input type="range" id="progressSlider" min="1" max="128" value="1" oninput="sliderJump()">
+    </div>
+
+    <div class="main-content">
+        <h1>Adnan Hoca Skills</h1>
+        <div class="status-text" id="statusIndicator">Item 1 of 128</div>
+
+        <div class="settings-panel">
+            <select id="modeSelect" onchange="changeMode()">
+                <option value="flashcard">📚 Study Mode: Flashcards</option>
+                <option value="test-term">📝 Test Mode: Find Definition</option>
+                <option value="test-def">📝 Test Mode: Find Term</option>
+            </select>
+        </div>
+
+        <div id="flashcardView">
+            <div class="flashcard-container" onclick="flipCard()">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-face flashcard-front">
+                        <div class="primary-text" id="frontText">Front Text</div>
+                        <div style="color: #bdc3c7; font-size: 0.9em;">Tap to reveal</div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <div class="secondary-text" id="backText">Back Text</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quizView">
+            <div class="quiz-question-box">
+                <div class="quiz-question" id="quizQuestion">Question goes here</div>
+            </div>
+            <div class="quiz-options" id="quizOptionsContainer">
+                </div>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" onclick="prevItem()">&#8592; Previous</button>
+            <button class="nav-btn" style="background-color: var(--accent-color);" onclick="randomItem()">Random &#128256;</button>
+            <button class="nav-btn" onclick="nextItem()">Next &#8594;</button>
+        </div>
+    </div>
+
+    <script>
+        // Full database of 128 items
+        const cardData = [
+            // CHAPTER 17
+            { term: "Bottom-up processing", definition: "This method requires readers to recognize a multiplicity of linguistic signals, such as letters and grammatical cues, to impose order on a text." },
+            { term: "Top-down processing", definition: "Conceptually driven processing occurs when readers draw on their own intelligence and experience to infer meaning from a text." },
+            { term: "Interactive reading", definition: "This approach combines top-down processing to predict probable meaning and bottom-up processing to check what the writer actually says." },
+            { term: "Schema theory", definition: "This theory suggests that a text does not carry meaning by itself, but rather the reader brings information, knowledge, emotion, and culture to the printed word." },
+            { term: "Content schemata", definition: "These schemata consist of a reader's background knowledge about people, the world, culture, and the universe." },
+            { term: "Formal schemata", definition: "These schemata involve a reader's preexisting knowledge about language and discourse structure." },
+            { term: "Extensive reading", definition: "This involves reading longer texts for general understanding or pleasure with little to no conscious strategic intervention." },
+            { term: "Intensive reading", definition: "This is a classroom-oriented activity where students focus closely on the specific linguistic, semantic, and grammatical details of a text." },
+            { term: "Skimming", definition: "This reading strategy consists of quickly running one's eyes across a whole text to extract its overarching gist or main topic." },
+            { term: "Scanning", definition: "This strategy involves quickly searching a text for a specific piece or pieces of information without reading the document in its entirety." },
+            { term: "Semantic mapping", definition: "This strategy helps readers induce order and hierarchy by grouping ideas from a text into meaningful visual clusters." },
+            { term: "SQ3R sequence", definition: "This is a five-step pedagogical reading process consisting of Survey, Question, Read, Recite, and Review." },
+            { term: "Simplified texts", definition: "These are otherwise authentic reading materials that have been actively edited to keep the language within the proficiency level of the students." },
+            { term: "Psycholinguistic guessing game", definition: "This concept describes reading as a risk-taking process where readers must infer meanings, decide what to retain, and move on." },
+            { term: "Data-driven operations", definition: "These are bottom-up processes that require a sophisticated knowledge of the language itself to impose order on linguistic signals." },
+            { term: "Conceptually driven processing", definition: "This is another term for top-down processing, where readers draw on their intelligence to understand a text." },
+            { term: "Field-independent cognitive style", definition: "This analytical cognitive style is analogous to bottom-up processing, focusing on minute details." },
+            { term: "Field-sensitive cognitive style", definition: "This holistic cognitive style is analogous to top-down processing, taking an eagle's-eye view of the landscape." },
+            { term: "Meaning construction", definition: "This concept posits that readers understand what they read because they contribute more information to the text than the print on the page provides." },
+            { term: "Connectionist models of memory", definition: "This view argues that background knowledge is not pre-stored but emerges dynamically in the context of the reading task." },
+            { term: "Construction-integration model", definition: "This model suggests the learner plays an active role in constructing meaning during the reading process." },
+            { term: "Strategic reading", definition: "This involves an instructed sequence of direct attention to reading strategies, such as self-planning and monitoring." },
+            { term: "Metacognitive strategies", definition: "These are self-regulating strategies where a reader plans, monitors, and evaluates their own reading processes." },
+            { term: "Reading rate", definition: "This is a component of reading fluency that measures how quickly a student can process a text." },
+            { term: "Automaticity", definition: "This refers to reading fluency achieved through strategies like skimming, scanning, predicting, and identifying main ideas." },
+            { term: "Vocabulary knowledge", definition: "This is heavily correlated with reading ability and involves acquiring words, preferably in context." },
+            { term: "Affect in reading", definition: "This refers to the emotional factors, such as self-esteem and the love of reading, that propel learners toward successful acquisition." },
+            { term: "Second language literacy", definition: "This is the specialized field of teaching adult L2 learners who are nonliterate in their native languages." },
+            { term: "Genres of written language", definition: "These are the hundreds of different types of written texts, such as memos, recipes, and essays, each with its own conventions." },
+            { term: "Permanence (in reading)", definition: "This characteristic of written language allows a reader to return again and again to a word, phrase, or whole text." },
+            { term: "Processing time (in reading)", definition: "This characteristic allows readers to comprehend material at their own rate, unconstrained by the delivery speed of spoken language." },
+            { term: "Distance (in reading)", definition: "This refers to the decontextualized nature of writing, where the reader must interpret language written at another time and place." },
+            { term: "Orthography (in reading)", definition: "This involves processing the graphemes and spelling systems that serve as the sole signals a reader must perceive." },
+            { term: "Complexity (in reading)", definition: "This refers to the cognitive demands of written language, which utilizes longer clauses and more subordination than speech." },
+            { term: "Vocabulary (in reading)", definition: "This characteristic highlights that written English utilizes a greater variety of lower-frequency lexical items than conversational English." },
+            { term: "Formality (in reading)", definition: "This refers to the prescribed rhetorical and organizational forms that certain written messages must adhere to." },
+            { term: "Microskills for reading", definition: "These are bottom-up abilities, such as discriminating graphemes, retaining language chunks, and recognizing grammatical word classes." },
+            { term: "Macroskills for reading", definition: "These are top-down abilities, such as recognizing rhetorical forms, inferring context, and detecting culturally specific references." },
+            { term: "Purpose in reading", definition: "This is a strategy where readers clearly identify why they are reading a text so they can weed out distracting information." },
+            { term: "Graphemic rules", definition: "These are English orthographic patterns and phonics rules used to aid in bottom-up decoding." },
+            { term: "Silent reading techniques", definition: "These are strategies for intermediate and advanced learners, such as perceiving phrases instead of pronouncing each word, to improve fluency." },
+            { term: "Guessing", definition: "This is a broad compensation strategy where learners hypothesize the meaning of a word, a grammatical relationship, or implied content." },
+            { term: "Compensation strategies", definition: "These are methods learners use to fill gaps in their competence by intelligently attempting to use available linguistic and nonlinguistic clues." },
+            { term: "Word analysis", definition: "This is a technique where learners look for familiar prefixes, suffixes, and roots to guess a word's meaning." },
+            { term: "Implied meaning", definition: "This is information derived from processing pragmatic context rather than literal syntactic surface structure." },
+            { term: "Discourse markers", definition: "These are words or phrases that signal logical relationships, such as enumerative, additive, or resultative connections between ideas." },
+            { term: "Oral reading", definition: "This is a classroom performance type primarily used at beginning levels to serve as an evaluative check on bottom-up processing and pronunciation." },
+            { term: "Suitability of content", definition: "This is a criterion for selecting texts that students will find interesting, enjoyable, and appropriate for their goals." },
+            { term: "Exploitability", definition: "This is a criterion for selecting texts that facilitate the achievement of certain language goals and can be integrated with other skills." },
+            { term: "Readability", definition: "This is a criterion for selecting texts with a lexical and structural difficulty that challenges students without overwhelming them." },
+            { term: "Pre-reading", definition: "This is the phase of a lesson spent introducing a topic, predicting, and activating schemata before tackling the text." },
+            { term: "While-reading", definition: "This is the phase of a lesson where students read with a sense of purpose, taking note of certain facts or rhetorical devices." },
+            { term: "Post-reading", definition: "This is the phase of a lesson involving comprehension questions, vocabulary study, or steering students toward follow-up writing exercises." },
+            { term: "Doing", definition: "This is an overt assessment response where the reader responds physically to a written command." },
+            { term: "Choosing", definition: "This is an overt assessment response where the reader selects from alternatives posed in writing." },
+            { term: "Transferring", definition: "This is an overt assessment response where the reader orally summarizes what they have read." },
+            { term: "Answering", definition: "This is an overt assessment response where the reader responds to specific questions about the passage." },
+            { term: "Condensing", definition: "This is an overt assessment response where the reader outlines or takes structured notes on a passage." },
+            { term: "Extending", definition: "This is an overt assessment response where the reader provides a creative ending to a story." },
+            { term: "Duplicating", definition: "This is an overt assessment response where a beginner-level reader translates the message into their native language or copies it." },
+            { term: "Modeling", definition: "This is an overt assessment response where the reader puts together an item, like a toy, after reading assembly directions." },
+            { term: "Conversing", definition: "This is an overt assessment response where the reader engages in a conversation indicating appropriate processing of the text." },
+            { term: "Perceptive reading", definition: "This is an assessment category involving the recognition of symbols, letters, and words through reading aloud or copying." },
+            
+            // CHAPTER 18
+            { term: "Process writing", definition: "This approach engages learners in meaningful writing by encouraging stages of multiple drafts, revisions, and formative feedback." },
+            { term: "Product writing", definition: "This traditional instructional focus evaluates the final essay solely based on its adherence to standard rhetorical style, grammar, and organization." },
+            { term: "Contrastive rhetoric", definition: "This concept explores how L2 learners bring cultural predispositions from their native languages regarding how to logically organize written discourse." },
+            { term: "Intercultural rhetoric", definition: "This modernized view accounts for the richness of rhetorical variation across varying genres and contexts rather than relying on strict cultural stereotypes." },
+            { term: "Real writing", definition: "This occurs when a writer genuinely conveys information to a reader who does not already know the answer." },
+            { term: "Display writing", definition: "This occurs when writing is performed primarily for a teacher to evaluate the student's display of knowledge, such as on an exam or short answer exercise." },
+            { term: "Imitative (or mechanical) writing", definition: "This beginning level of writing focuses on students simply writing down English letters, words, and short sentences to learn the orthographic code." },
+            { term: "Dictation", definition: "This technique involves a teacher reading a short passage aloud in segments while students write exactly what they hear." },
+            { term: "Intensive (or controlled) writing", definition: "This type of writing focuses on learning, reinforcing, or testing grammatical concepts through exercises that allow little to no creativity from the writer." },
+            { term: "Dictocomp", definition: "This controlled writing technique requires students to listen to a paragraph read at normal speed and then rewrite it to the best of their recollection." },
+            { term: "Guided writing", definition: "This controlled technique loosens the teacher's control slightly by offering a series of stimulators, such as asking students to answer specific questions to tell a story." },
+            { term: "Self-writing", definition: "This category consists of writing with only the self in mind as an audience, such as note-taking or personal diary entries." },
+            { term: "Dialogue journal", definition: "This is an ongoing written record of a student's thoughts and feelings that an instructor regularly reads and responds to." },
+            { term: "Brainstorming", definition: "This prewriting stage involves an open-minded, rapid-fire voluntary listing of ideas with no debate or judgment to get creative juices flowing." },
+            { term: "Freewriting", definition: "This first-draft technique encourages students to start the flow of writing without being fettered by the potential of being judged for grammar or spelling mistakes." },
+            { term: "Composing", definition: "This is the process of thinking, drafting, and revising that requires specialized competencies distinct from speaking." },
+            { term: "L1 rhetorical conventions", definition: "These are the predispositions and writing patterns students bring from their native language and culture." },
+            { term: "Content-based instruction", definition: "This approach embeds writing into the overall thematically-selected subject matter goals of the program." },
+            { term: "Genre-based pedagogy", definition: "This approach focuses on teaching the specific discourse features and subtle conventions of various types of writing." },
+            { term: "Form-focused feedback", definition: "This refers to the optimum range of error treatment a teacher provides to help students notice persistent writing errors." },
+            { term: "Identity (in writing)", definition: "This refers to preserving the cultural and social background of students while teaching them English writing conventions." },
+            { term: "Voice", definition: "This is the unique, personal style of expression and idiolect that L2 writers develop and that teachers should respect." },
+            { term: "Permanence (in writing)", definition: "This characteristic means that once a text is delivered to its audience, the writer abdicates the power to clarify or change it." },
+            { term: "Production time", definition: "This refers to the time a writer uses to develop efficient processes, which is often artificially constrained in display writing exams." },
+            { term: "Distance (in writing)", definition: "This requires writers to use cognitive empathy to anticipate their audience's general knowledge and interpretation." },
+            { term: "Orthography (in writing)", definition: "This is the mechanical challenge of manipulating English letters, especially difficult for learners whose L1 is nonalphabetic." },
+            { term: "Complexity (in writing)", definition: "This is the challenge of using syntactic variety and combining sentences using coordinating and subordinating clauses." },
+            { term: "Vocabulary (in writing)", definition: "This refers to utilizing a wide lexical variety and appreciating the nuances and connotations of word choices." },
+            { term: "Formality (in writing)", definition: "This refers to the prescribed conventions students must master, especially in academic writing, to describe, explain, or argue." },
+            { term: "Microskills for writing", definition: "These include foundational abilities like producing graphemes, writing at efficient speeds, and using acceptable grammatical systems." },
+            { term: "Macroskills for writing", definition: "These include higher-order abilities like using cohesive devices, conveying connections, and developing writing strategies." },
+            { term: "Recognition techniques", definition: "These are mechanical writing tasks for beginners, such as finding different letters or matching capital and lowercase letters." },
+            { term: "Copying", definition: "This is a psychomotor and kinesthetic practice where beginners write down letters and words to learn orthographic codes." },
+            { term: "Sound-spelling practice", definition: "This foundational skill involves matching phonemes to graphemes, often practiced through dictation." },
+            { term: "Note-taking", definition: "This is a form of self-writing where students write down information during a lecture for the purpose of later recall." },
+            { term: "Academic real writing", definition: "This includes group problem-solving tasks and peer-editing where information is genuinely sought and conveyed among students." },
+            { term: "Vocational real writing", definition: "This includes writing genuine directions, bids on contracts, or filling out actual forms for occupational advancement." },
+            { term: "Personal real writing", definition: "This includes informal writing like diaries, letters, post cards, and personal messages shared within an interactive classroom." },
+            { term: "Prewriting", definition: "This is the phase that provides background information, stimulates interest, and generates ideas through activities like brainstorming." },
+            { term: "First draft", definition: "This is the phase where students sketch out their initial ideas focusing on content rather than grammar or spelling." },
+            { term: "Commenting", definition: "This is the phase where peers or the teacher read the first draft and provide holistic feedback on content." },
+            { term: "Second draft", definition: "This is the phase where the learner utilizes feedback to rethink, reorganize, restructure, and clarify details." },
+            { term: "Third draft", definition: "This is the phase where the learner actively edits the text for writing conventions, rhetoric, grammar, and vocabulary." },
+            { term: "Postwriting", definition: "This is the final phase where students share finished products online, in discussions, or in portfolios." },
+            { term: "Evaluation", definition: "This involves self, peer, and teacher assessment of the final written product using rubrics and conferences." },
+            { term: "Global errors", definition: "These are major errors affecting the overall thesis and structure that should be addressed during the first draft." },
+            { term: "Local errors", definition: "These are minor grammatical and mechanical errors that should only be indicated during the second and third drafts." },
+            { term: "Drafting strategies", definition: "These include monitoring one's own writing, accepting feedback, restructuring written work, and proofreading." },
+            { term: "Facilitator role", definition: "This refers to the teacher acting as a guide and consultant who responds to student writing rather than immediately acting as a judge." },
+            { term: "Academic writing conventions", definition: "These include rules such as providing a clear thesis statement, using main ideas, and supporting claims with evidence." },
+            { term: "Writing assessment rubrics", definition: "These are checklists used to evaluate student writing across specific criteria like content, organization, and mechanics." },
+            { term: "Content rubric", definition: "This evaluates the thesis statement, related ideas, and the development of ideas through facts and opinions." },
+            { term: "Organization rubric", definition: "This evaluates the effectiveness of the introduction, the logical sequence of ideas, and the conclusion." },
+            { term: "Discourse rubric", definition: "This evaluates topic sentences, paragraph unity, transitions, cohesion, and rhetorical conventions." },
+            { term: "Syntax rubric", definition: "This evaluates the fluency, economy, and variation of grammatical structures within the text." },
+            { term: "Vocabulary rubric", definition: "This evaluates the lexical choices and appropriate expressions used by the writer." },
+            { term: "Mechanics rubric", definition: "This evaluates spelling, punctuation, citation of references, and overall neatness." },
+            { term: "Imitative writing (assessment)", definition: "This involves evaluating fundamental skills through handwriting exercises, copying, or one-word dictation tasks." },
+            { term: "Intensive writing (assessment)", definition: "This involves evaluating grammar and vocabulary through dictocomps, picture descriptions, or short answer tasks." },
+            { term: "Responsive writing (assessment)", definition: "This involves evaluating mid-level production through paraphrasing, guided writing, or paragraph construction tasks." },
+            { term: "Extensive writing (assessment)", definition: "This involves evaluating advanced abilities through essay writing, lab reports, or research papers." },
+            { term: "Formative assessment (in writing)", definition: "This is ongoing evaluation designed to facilitate improvement in a student's writing as they draft." },
+            { term: "Summative evaluation (in writing)", definition: "This is the final judgment and grading of a completed written product." },
+            { term: "Blogging", definition: "This is an electronic writing genre that allows students to develop their voice and take ownership of their writing." },
+            { term: "Appropriating a student text", definition: "This is the negative practice of a teacher rewriting a student's sentences, taking away the student's own voice and ideas." }
+        ];
+
+        let currentIndex = 0;
+        const totalItems = cardData.length;
+        let correctAnswerIndex = -1;
+
+        // DOM Elements
+        const slider = document.getElementById('progressSlider');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const modeSelect = document.getElementById('modeSelect');
+        const flashcardView = document.getElementById('flashcardView');
+        const quizView = document.getElementById('quizView');
+        const flashcard = document.getElementById('flashcard');
+
+        function updateUI() {
+            slider.value = currentIndex + 1;
+            statusIndicator.textContent = `Item ${currentIndex + 1} of ${totalItems}`;
+            
+            const mode = modeSelect.value;
+            if (mode === 'flashcard') {
+                flashcardView.style.display = 'flex';
+                quizView.style.display = 'none';
+                renderFlashcard();
+            } else {
+                flashcardView.style.display = 'none';
+                quizView.style.display = 'flex';
+                renderQuiz(mode);
+            }
+        }
+
+        function sliderJump() {
+            currentIndex = parseInt(slider.value) - 1;
+            
+            // Ensure card isn't flipped when jumping
+            if (flashcard.classList.contains('is-flipped')) {
+                flashcard.classList.remove('is-flipped');
+                setTimeout(updateUI, 300);
+            } else {
+                updateUI();
+            }
+        }
+
+        function changeMode() {
+            updateUI();
+        }
+
+        function renderFlashcard() {
+            const data = cardData[currentIndex];
+            document.getElementById('frontText').textContent = data.term;
+            document.getElementById('backText').textContent = data.definition;
+        }
+
+        function flipCard() {
+            flashcard.classList.toggle('is-flipped');
+        }
+
+        function renderQuiz(mode) {
+            const currentItem = cardData[currentIndex];
+            const qBox = document.getElementById('quizQuestion');
+            const optionsContainer = document.getElementById('quizOptionsContainer');
+            optionsContainer.innerHTML = ''; // Clear old
+
+            let isTermToDef = (mode === 'test-term');
+            qBox.textContent = isTermToDef ? currentItem.term : currentItem.definition;
+
+            // Generate distractors
+            let optionPool = Array.from(Array(totalItems).keys());
+            optionPool.splice(currentIndex, 1); // remove correct answer index
+            
+            // Shuffle and pick 4
+            optionPool.sort(() => 0.5 - Math.random());
+            let choices = optionPool.slice(0, 4);
+            choices.push(currentIndex); // add correct
+            choices.sort(() => 0.5 - Math.random()); // shuffle all 5
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            choices.forEach((idx, iter) => {
+                const optData = cardData[idx];
+                const optText = isTermToDef ? optData.definition : optData.term;
+                const isCorrect = (idx === currentIndex);
+
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerHTML = `<span class="quiz-letter">${letters[iter]}</span><span>${optText}</span>`;
+                
+                btn.onclick = () => handleQuizAnswer(btn, isCorrect, optionsContainer);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(clickedBtn, isCorrect, container) {
+            const allBtns = container.querySelectorAll('.quiz-option');
+            allBtns.forEach(b => b.disabled = true); // lock answers
+
+            if (isCorrect) {
+                clickedBtn.classList.add('correct');
+            } else {
+                clickedBtn.classList.add('wrong');
+                // Find and highlight correct one
+                const correctText = modeSelect.value === 'test-term' ? cardData[currentIndex].definition : cardData[currentIndex].term;
+                allBtns.forEach(b => {
+                    if (b.innerText.includes(correctText)) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function nextItem() {
+            currentIndex = (currentIndex + 1) % totalItems;
+            prepNext();
+        }
+
+        function prevItem() {
+            currentIndex = (currentIndex - 1 + totalItems) % totalItems;
+            prepNext();
+        }
+
+        function randomItem() {
+            let newIndex = currentIndex;
+            while (newIndex === currentIndex && totalItems > 1) {
+                newIndex = Math.floor(Math.random() * totalItems);
+            }
+            currentIndex = newIndex;
+            prepNext();
+        }
+
+        function prepNext() {
+            if (modeSelect.value === 'flashcard' && flashcard.classList.contains('is-flipped')) {
+                flashcard.classList.remove('is-flipped');
+                setTimeout(updateUI, 300);
+            } else {
+                updateUI();
+            }
+        }
+
+        // Init
+        window.onload = () => {
+            slider.max = totalItems;
+            updateUI();
+        };
+    </script>
+</body>
+</html>
